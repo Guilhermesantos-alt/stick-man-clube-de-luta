@@ -6,6 +6,7 @@ local config = require(modules:WaitForChild("WeaponConfig"))
 
 local ArenaManager = require(script.Parent:WaitForChild("ArenaManager"))
 local WeaponManager = require(script.Parent:WaitForChild("WeaponManager"))
+local RoundManager = require(script.Parent:WaitForChild("RoundManager"))
 
 local function createRemote(name)
 	local remote = ReplicatedStorage:FindFirstChild(name)
@@ -22,6 +23,7 @@ local dropRemote = createRemote("DropRemote")
 
 ArenaManager.Create(config)
 WeaponManager.Initialize(config)
+RoundManager.Start()
 
 local lastAttack = {}
 
@@ -48,6 +50,10 @@ local function canSeeTarget(attackerCharacter, targetCharacter, origin, targetPo
 end
 
 attackRemote.OnServerEvent:Connect(function(player)
+	if not player:GetAttribute("InRound") or not player:GetAttribute("Alive") then
+		return
+	end
+
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -74,7 +80,7 @@ attackRemote.OnServerEvent:Connect(function(player)
 	lastAttack[player] = now
 
 	for _, target in ipairs(Players:GetPlayers()) do
-		if target == player then
+		if target == player or not target:GetAttribute("InRound") or not target:GetAttribute("Alive") then
 			continue
 		end
 
@@ -119,17 +125,17 @@ attackRemote.OnServerEvent:Connect(function(player)
 end)
 
 dropRemote.OnServerEvent:Connect(function(player)
-	WeaponManager.DropEquipped(player)
+	if player:GetAttribute("InRound") and player:GetAttribute("Alive") then
+		WeaponManager.DropEquipped(player)
+	end
 end)
 
-local function setupPlayer(player)
+Players.PlayerAdded:Connect(function(player)
 	WeaponManager.SetupPlayer(player)
-end
-
-Players.PlayerAdded:Connect(setupPlayer)
+end)
 
 for _, player in ipairs(Players:GetPlayers()) do
-	setupPlayer(player)
+	WeaponManager.SetupPlayer(player)
 end
 
 Players.PlayerRemoving:Connect(function(player)
