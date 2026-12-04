@@ -2,26 +2,21 @@
 
 Jogo multiplayer de combate no Roblox, com personagens Stick Man, arenas com plataformas, armas espalhadas pelo mapa e partidas em que vence o último sobrevivente.
 
-> **Status:** protótipo inicial — arena, armas e combate básico. Sistemas de rodadas, interface, progressão e conteúdo adicional ainda estão no planejamento.
+> **Status:** protótipo com arena, armas, combate e sistema inicial de rodadas. Ainda precisa ser testado e ajustado no Roblox Studio.
 
-## Visão geral
-
-- **Plataforma:** Roblox
-- **Linguagem:** Luau (Roblox Lua)
-- **Gênero:** luta / party game / sobrevivência em arena
-- **Câmera e movimentação:** personagem Roblox em arena 3D
-- **Objetivo inicial:** derrubar os adversários da arena usando armas e empurrões.
-
-## Funcionalidades do protótipo
+## Funcionalidades
 
 - Arena construída automaticamente pelo servidor.
-- Plataformas elevadas e pontos de spawn.
-- Geração periódica de armas.
-- Armas iniciais: espada, taco e martelo.
-- Coleta, equipamento e descarte de armas.
-- Ataques com dano, alcance, recarga e knockback.
-- Zona de eliminação abaixo da arena.
-- Validação de combate no servidor.
+- Lobby separado da arena.
+- Sistema automático de partidas para pelo menos 2 jogadores.
+- Intervalo e contagem regressiva antes de cada partida.
+- Posicionamento dos participantes na arena.
+- Eliminação ao morrer ou cair da arena.
+- Vitória do último jogador sobrevivente.
+- Retorno ao lobby e reinício automático.
+- Interface na tela com avisos de partida.
+- Geração, coleta, equipamento e descarte de armas.
+- Combate validado no servidor, com dano e knockback.
 
 ## Instalação no Roblox Studio
 
@@ -35,22 +30,26 @@ ReplicatedStorage
 ServerScriptService
 ├── MainServer (Script)
 ├── ArenaManager (ModuleScript)
-└── WeaponManager (ModuleScript)
+├── WeaponManager (ModuleScript)
+└── RoundManager (ModuleScript)
 
 StarterPlayer
-└── StarterCharacterScripts
-    └── Controls (LocalScript)
+├── StarterCharacterScripts
+│   └── Controls (LocalScript)
+└── StarterPlayerScripts
+    └── RoundUI (LocalScript)
 ```
 
-Os RemoteEvents são criados automaticamente pelo `MainServer`.
+Os RemoteEvents são criados automaticamente pelo servidor: `AttackRemote`, `DropRemote` e `RoundStatusRemote`.
 
-### Como testar
+## Como testar
 
 1. Abra o Roblox Studio e crie uma experiência Baseplate.
 2. Crie as pastas e scripts conforme a estrutura acima.
 3. Cole o conteúdo dos arquivos correspondentes.
 4. Abra **Test** e inicie um servidor com pelo menos dois jogadores.
-5. Pegue armas, ataque, solte-as com **G** e teste a zona de eliminação.
+5. Aguarde o intervalo e a contagem regressiva.
+6. Pegue armas, ataque, solte-as com **G** e tente ser o último sobrevivente.
 
 ## Controles
 
@@ -60,7 +59,7 @@ Os RemoteEvents são criados automaticamente pelo `MainServer`.
 | Pular | Espaço |
 | Soltar arma | G |
 
-Em dispositivos móveis, o botão padrão de ativação da Tool é usado para atacar. O descarte por botão dedicado para celular será adicionado posteriormente.
+O botão padrão de ativação da Tool permite atacar em dispositivos móveis. Um botão dedicado para descarte ainda será adicionado.
 
 ## Documentação
 
@@ -69,5 +68,4 @@ Em dispositivos móveis, o botão padrão de ativação da Tool é usado para at
 
 ## Observações
 
-Este repositório contém scripts-fonte e documentação. Os objetos do Roblox Studio precisam ser criados na hierarquia indicada; arquivos Lua no GitHub não são instalados automaticamente na experiência. Recomenda-se testar em ambiente privado antes de publicar.
-
+Os arquivos deste repositório são scripts-fonte e documentação. Eles não são instalados automaticamente na experiência: os objetos correspondentes precisam ser criados no Roblox Studio ou sincronizados por uma ferramenta de desenvolvimento. Faça testes com dois ou mais jogadores antes de publicar.
