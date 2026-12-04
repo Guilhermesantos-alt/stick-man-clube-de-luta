@@ -154,7 +154,7 @@ local function preparePlayer(player, spawnPosition)
 			if player:GetAttribute("Alive") then
 				player:SetAttribute("Alive", false)
 				player:SetAttribute("InRound", false)
-				announce(player.DisplayName .. " foi eliminado!")
+				announce(player.DisplayName .. " foi eliminado!", 0, getAliveCount())
 			end
 		end)
 	end
