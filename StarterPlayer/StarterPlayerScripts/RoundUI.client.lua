@@ -4,6 +4,7 @@ local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local remote = ReplicatedStorage:WaitForChild("RoundStatusRemote")
+local resultRemote = ReplicatedStorage:WaitForChild("RoundResultRemote")
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "RoundStatusGui"
@@ -139,4 +140,129 @@ local function updateStatus(message, seconds, aliveCount)
 	}):Play()
 end
 
+-- Tela de resultado da partida
+local resultOverlay = Instance.new("Frame")
+resultOverlay.Name = "ResultOverlay"
+resultOverlay.Size = UDim2.fromScale(1, 1)
+resultOverlay.BackgroundColor3 = Color3.fromRGB(5, 8, 15)
+resultOverlay.BackgroundTransparency = 1
+resultOverlay.Visible = false
+resultOverlay.BorderSizePixel = 0
+resultOverlay.ZIndex = 20
+resultOverlay.Parent = gui
+
+local resultCard = Instance.new("Frame")
+resultCard.Name = "ResultCard"
+resultCard.AnchorPoint = Vector2.new(0.5, 0.5)
+resultCard.Position = UDim2.fromScale(0.5, 0.54)
+resultCard.Size = UDim2.new(0.86, 0, 0, 270)
+resultCard.BackgroundColor3 = Color3.fromRGB(20, 26, 42)
+resultCard.BackgroundTransparency = 0.05
+resultCard.BorderSizePixel = 0
+resultCard.ZIndex = 21
+resultCard.Parent = resultOverlay
+
+local resultSize = Instance.new("UISizeConstraint")
+resultSize.MinSize = Vector2.new(280, 250)
+resultSize.MaxSize = Vector2.new(460, 270)
+resultSize.Parent = resultCard
+
+local resultCorner = Instance.new("UICorner")
+resultCorner.CornerRadius = UDim.new(0, 22)
+resultCorner.Parent = resultCard
+
+local resultStroke = Instance.new("UIStroke")
+resultStroke.Color = Color3.fromRGB(255, 190, 65)
+resultStroke.Thickness = 2
+resultStroke.Transparency = 0.15
+resultStroke.Parent = resultCard
+
+local resultIcon = Instance.new("TextLabel")
+resultIcon.Size = UDim2.new(1, 0, 0, 58)
+resultIcon.Position = UDim2.new(0, 0, 0, 22)
+resultIcon.BackgroundTransparency = 1
+resultIcon.Text = "🏆"
+resultIcon.TextSize = 48
+resultIcon.Font = Enum.Font.GothamBlack
+resultIcon.ZIndex = 22
+resultIcon.Parent = resultCard
+
+local resultTitle = Instance.new("TextLabel")
+resultTitle.Position = UDim2.new(0, 15, 0, 88)
+resultTitle.Size = UDim2.new(1, -30, 0, 42)
+resultTitle.BackgroundTransparency = 1
+resultTitle.Text = "VITÓRIA!"
+resultTitle.TextColor3 = Color3.fromRGB(255, 205, 95)
+resultTitle.TextSize = 30
+resultTitle.Font = Enum.Font.GothamBlack
+resultTitle.ZIndex = 22
+resultTitle.Parent = resultCard
+
+local resultWinner = Instance.new("TextLabel")
+resultWinner.Position = UDim2.new(0, 20, 0, 137)
+resultWinner.Size = UDim2.new(1, -40, 0, 34)
+resultWinner.BackgroundTransparency = 1
+resultWinner.Text = "Campeão"
+resultWinner.TextColor3 = Color3.fromRGB(255, 255, 255)
+resultWinner.TextSize = 22
+resultWinner.Font = Enum.Font.GothamBold
+resultWinner.TextWrapped = true
+resultWinner.ZIndex = 22
+resultWinner.Parent = resultCard
+
+local resultStats = Instance.new("TextLabel")
+resultStats.Position = UDim2.new(0, 20, 0, 190)
+resultStats.Size = UDim2.new(1, -40, 0, 42)
+resultStats.BackgroundTransparency = 1
+resultStats.Text = "Jogadores: 0  •  Sobreviventes: 0"
+resultStats.TextColor3 = Color3.fromRGB(175, 188, 212)
+resultStats.TextSize = 14
+resultStats.Font = Enum.Font.GothamMedium
+resultStats.ZIndex = 22
+resultStats.Parent = resultCard
+
+local resultSequence = 0
+local function showResult(data)
+	resultSequence += 1
+	local currentSequence = resultSequence
+	local hasWinner = data.resultType == "winner"
+
+	resultTitle.Text = hasWinner and "VITÓRIA!" or "FIM DE JOGO"
+	resultTitle.TextColor3 = hasWinner and Color3.fromRGB(255, 205, 95) or Color3.fromRGB(190, 200, 220)
+	resultIcon.Text = hasWinner and "🏆" or "⚔️"
+	resultWinner.Text = hasWinner and (data.winnerName .. " é o campeão!") or data.message
+	resultStats.Text = string.format("Jogadores: %d   •   Sobreviventes: %d", data.participants or 0, data.survivors or 0)
+
+	resultOverlay.Visible = true
+	resultOverlay.BackgroundTransparency = 1
+	resultCard.Position = UDim2.fromScale(0.5, 0.58)
+	resultCard.Size = UDim2.new(0.78, 0, 0, 245)
+
+	TweenService:Create(resultOverlay, TweenInfo.new(0.25), {
+		BackgroundTransparency = 0.3
+	}):Play()
+	TweenService:Create(resultCard, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(0.86, 0, 0, 270)
+	}):Play()
+
+	task.delay(5, function()
+		if currentSequence ~= resultSequence then
+			return
+		end
+		local fade = TweenService:Create(resultOverlay, TweenInfo.new(0.35), {
+			BackgroundTransparency = 1
+		})
+		TweenService:Create(resultCard, TweenInfo.new(0.35), {
+			Position = UDim2.fromScale(0.5, 0.56)
+		}):Play()
+		fade:Play()
+		fade.Completed:Wait()
+		if currentSequence == resultSequence then
+			resultOverlay.Visible = false
+		end
+	end)
+end
+
 remote.OnClientEvent:Connect(updateStatus)
+resultRemote.OnClientEvent:Connect(showResult)
