@@ -1,6 +1,6 @@
 # Roadmap — Stick Man: Clube de Luta
 
-Legenda: [ ] pendente · [x] implementado no protótipo
+Legenda: [ ] pendente · [x] implementado no código (ainda precisa de testes no Roblox Studio)
 
 ## Fase 1 — Protótipo jogável
 
@@ -16,19 +16,20 @@ Legenda: [ ] pendente · [x] implementado no protótipo
 
 ## Fase 2 — Partidas
 
-- [ ] Estado de lobby e intervalo entre partidas.
-- [ ] Contagem regressiva para início.
-- [ ] Teleporte ou posicionamento dos participantes.
-- [ ] Contagem de jogadores vivos.
-- [ ] Declarar o último sobrevivente como vencedor.
-- [ ] Encerrar rodada e reiniciar a arena.
-- [ ] Tratar entrada e saída de jogadores durante a rodada.
+- [x] Estado de lobby e intervalo entre partidas.
+- [x] Contagem regressiva para início.
+- [x] Posicionar participantes nos pontos da arena.
+- [x] Contagem de jogadores vivos.
+- [x] Declarar o último sobrevivente como vencedor.
+- [x] Encerrar rodada e retornar jogadores ao lobby.
+- [x] Tratar entrada e saída de jogadores durante a rodada.
+- [x] Bloquear ataques e coleta de armas fora da partida.
 
 ## Fase 3 — Experiência do jogador
 
-- [ ] Interface de lobby e partida.
+- [x] Interface com status e contagem regressiva.
 - [ ] Indicador de jogadores restantes.
-- [ ] Anúncios de início, eliminação e vitória.
+- [x] Anúncios de início, eliminação e vitória.
 - [ ] Efeitos visuais e sonoros de impacto.
 - [ ] Animações de ataque, dano, queda e vitória.
 - [ ] Controles e interface de descarte para celular.
