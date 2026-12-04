@@ -14,7 +14,7 @@ Jogo multiplayer de combate no Roblox, com personagens Stick Man, arenas com pla
 - Eliminação ao morrer ou cair da arena.
 - Vitória do último jogador sobrevivente.
 - Retorno ao lobby e reinício automático.
-- Interface na tela com avisos de partida.
+- Interface estilizada com avisos de partida e contador de jogadores vivos.
 - Geração, coleta, equipamento e descarte de armas.
 - Combate validado no servidor, com dano e knockback.
 
