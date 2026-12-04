@@ -119,9 +119,8 @@ end
 local function getSpawnPositions()
 	local positions = {}
 	local arena = workspace:FindFirstChild("Arena")
-	local spawns = arena and arena:FindFirstChildWhichIsA("Folder")
-	if spawns then
-		for _, item in ipairs(spawns:GetChildren()) do
+	if arena then
+		for _, item in ipairs(arena:GetChildren()) do
 			if item:IsA("SpawnLocation") then
 				table.insert(positions, item.Position)
 			end
