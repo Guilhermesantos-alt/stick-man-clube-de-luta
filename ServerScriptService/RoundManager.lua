@@ -23,8 +23,8 @@ local function getStatusRemote()
 	return remote
 end
 
-local function announce(message, seconds)
-	statusRemote:FireAllClients(message, seconds or 0)
+local function announce(message, seconds, aliveCount)
+	statusRemote:FireAllClients(message, seconds or 0, aliveCount or 0)
 end
 
 local function createLobby()
@@ -172,24 +172,26 @@ local function runRound()
 		warn("Nenhum SpawnLocation foi encontrado na Arena.")
 		announce("Erro: pontos de nascimento não encontrados.")
 		task.wait(3)
+		roundRunning = false
 		return
 	end
 
-	announce("A partida vai começar!")
+	announce("A partida vai começar!", 0, #participants)
 	for index, player in ipairs(participants) do
 		local spawnPosition = spawnPositions[((index - 1) % #spawnPositions) + 1]
 		preparePlayer(player, spawnPosition)
 	end
 
-	for remaining = 3, 1, -1 do
-		announce("Prepare-se! " .. remaining, remaining)
+	for remaining = START_COUNTDOWN, 1, -1 do
+		announce("Prepare-se! " .. remaining, remaining, getAliveCount())
 		task.wait(1)
 	end
-	announce("LUTEM!")
+	announce("LUTEM!", 0, getAliveCount())
 
 	local elapsed = 0
 	while elapsed < ROUND_TIME_LIMIT do
 		local aliveCount = getAliveCount()
+		announce("LUTEM!", ROUND_TIME_LIMIT - elapsed, aliveCount)
 		if aliveCount <= 1 then
 			break
 		end
@@ -238,7 +240,7 @@ function RoundManager.Start()
 	task.spawn(function()
 		while true do
 			while #Players:GetPlayers() < MIN_PLAYERS do
-				announce("Aguardando jogadores... (" .. #Players:GetPlayers() .. "/" .. MIN_PLAYERS .. ")")
+				announce("Aguardando jogadores... (" .. #Players:GetPlayers() .. "/" .. MIN_PLAYERS .. ")", 0, 0)
 				task.wait(2)
 			end
 
@@ -246,7 +248,7 @@ function RoundManager.Start()
 				if #Players:GetPlayers() < MIN_PLAYERS then
 					break
 				end
-				announce("Próxima partida em " .. remaining .. " segundos", remaining)
+				announce("Próxima partida em " .. remaining .. " segundos", remaining, 0)
 				task.wait(1)
 			end
 
