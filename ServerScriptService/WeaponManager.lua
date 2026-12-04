@@ -34,13 +34,11 @@ end
 
 local function countWorldWeapons()
 	local count = 0
-
 	for _, object in ipairs(workspace:GetChildren()) do
 		if object:IsA("Tool") and object:GetAttribute("IsWorldWeapon") == true then
 			count += 1
 		end
 	end
-
 	return count
 end
 
@@ -57,7 +55,6 @@ function WeaponManager.DropTool(character, tool)
 
 	tool:SetAttribute("IsWorldWeapon", true)
 	tool.Parent = workspace
-
 	handle.CanCollide = true
 	handle.CanTouch = true
 	handle.Massless = false
@@ -101,6 +98,10 @@ function WeaponManager.Spawn()
 end
 
 function WeaponManager.DropEquipped(player)
+	if not player:GetAttribute("InRound") or not player:GetAttribute("Alive") then
+		return
+	end
+
 	local character = player.Character
 	if not character then
 		return
@@ -123,6 +124,11 @@ function WeaponManager.SetupPlayer(player)
 
 		task.defer(function()
 			if child.Parent ~= backpack then
+				return
+			end
+
+			if not player:GetAttribute("InRound") or not player:GetAttribute("Alive") then
+				child:Destroy()
 				return
 			end
 
