@@ -10,6 +10,7 @@ local ROUND_TIME_LIMIT = 120
 local LOBBY_POSITION = Vector3.new(0, 8, 180)
 
 local statusRemote
+local resultRemote
 local activePlayers = {}
 local roundRunning = false
 
@@ -25,6 +26,16 @@ end
 
 local function announce(message, seconds, aliveCount)
 	statusRemote:FireAllClients(message, seconds or 0, aliveCount or 0)
+end
+
+local function getResultRemote()
+	local remote = ReplicatedStorage:FindFirstChild("RoundResultRemote")
+	if not remote then
+		remote = Instance.new("RemoteEvent")
+		remote.Name = "RoundResultRemote"
+		remote.Parent = ReplicatedStorage
+	end
+	return remote
 end
 
 local function createLobby()
@@ -200,13 +211,30 @@ local function runRound()
 	end
 
 	local aliveCount, winner = getAliveCount()
+	local resultType = "draw"
+	local winnerName = ""
+	local resultMessage
+
 	if aliveCount == 1 and winner then
-		announce("🏆 " .. winner.DisplayName .. " venceu a partida!")
+		resultType = "winner"
+		winnerName = winner.DisplayName
+		resultMessage = "🏆 " .. winner.DisplayName .. " venceu a partida!"
+		announce(resultMessage, 0, aliveCount)
 	elseif aliveCount > 1 then
-		announce("Tempo esgotado! Empate!")
+		resultMessage = "Tempo esgotado! Empate!"
+		announce(resultMessage, 0, aliveCount)
 	else
-		announce("Todos foram eliminados! Ninguém venceu.")
+		resultMessage = "Todos foram eliminados! Ninguém venceu."
+		announce(resultMessage, 0, aliveCount)
 	end
+
+	resultRemote:FireAllClients({
+		resultType = resultType,
+		winnerName = winnerName,
+		participants = #participants,
+		survivors = aliveCount,
+		message = resultMessage,
+	})
 
 	task.wait(5)
 	for player in pairs(activePlayers) do
@@ -226,6 +254,7 @@ end
 
 function RoundManager.Start()
 	statusRemote = getStatusRemote()
+	resultRemote = getResultRemote()
 	createLobby()
 
 	Players.PlayerAdded:Connect(setupPlayer)
