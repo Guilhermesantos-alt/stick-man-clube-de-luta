@@ -15,6 +15,7 @@ Jogo multiplayer de combate no Roblox, com personagens Stick Man, arenas com pla
 - Vitória do último jogador sobrevivente.
 - Retorno ao lobby e reinício automático.
 - Interface estilizada com avisos de partida e contador de jogadores vivos.
+- Tela animada de resultado com campeão, quantidade de participantes e sobreviventes.
 - Geração, coleta, equipamento e descarte de armas.
 - Combate validado no servidor, com dano e knockback.
 
@@ -40,7 +41,7 @@ StarterPlayer
     └── RoundUI (LocalScript)
 ```
 
-Os RemoteEvents são criados automaticamente pelo servidor: `AttackRemote`, `DropRemote` e `RoundStatusRemote`.
+Os RemoteEvents são criados automaticamente pelo servidor: `AttackRemote`, `DropRemote`, `RoundStatusRemote` e `RoundResultRemote`.
 
 ## Como testar
 
